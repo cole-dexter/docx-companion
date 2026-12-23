@@ -1,8 +1,10 @@
 # docx-companion for python-docx
 
-Build a report from a list of paragraphs or a grid of values, then keep working with the same [python-docx](https://python-docx.readthedocs.io/) document. The batch builders return ordinary editable paragraphs and tables. You can also update simple cells and attach review comments in batches.
+[![Tests](https://github.com/cole-dexter/docx-companion/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/cole-dexter/docx-companion/actions/workflows/tests.yml) · [PyPI · 0.3.0rc2](https://pypi.org/project/docx-companion/0.3.0rc2/) · [Examples](https://github.com/cole-dexter/docx-companion/tree/main/examples) · [MIT license](https://github.com/cole-dexter/docx-companion/blob/main/LICENSE)
 
-**Developer preview · 0.3.0rc2** · [Source and examples](https://github.com/cole-dexter/docx-companion) · [MIT license](https://github.com/cole-dexter/docx-companion/blob/main/LICENSE)
+Build styled paragraphs and tables in batches, then keep editing the same [python-docx](https://python-docx.readthedocs.io/) document. Pass in a list of paragraphs or a grid of values and get ordinary paragraph and table objects back. You can also update simple cells and add review comments in batches.
+
+**Developer preview.** [Share a quick result](https://github.com/cole-dexter/docx-companion/issues/new?template=feedback.yml) or [report a problem](https://github.com/cole-dexter/docx-companion/issues/new/choose). One sentence about your workload is enough. Please leave out real documents and private data.
 
 ## Install the preview
 
@@ -18,6 +20,8 @@ To try a source checkout, run `python -m pip install .` from its root instead.
 The package pins **official python-docx 1.2.0** because it uses that version’s internal XML interfaces. It leaves the host package and its methods in place. Avoid installing distributions that compete for the same `docx` or `docx_companion` import path.
 
 ## Create a report
+
+Run this in a scratch directory. It writes `orders.docx` and replaces an existing file of the same name.
 
 ```python
 from docx import Document
@@ -39,6 +43,8 @@ intro.runs[0].italic = True
 table.rows[0].cells[0].paragraphs[0].runs[0].bold = True
 doc.save("orders.docx")
 ```
+
+**Have desktop Word?** Open `orders.docx` and check for an italic introduction and a bold header row. Edit a cell, save and reopen. [Tell us how it went](https://github.com/cole-dexter/docx-companion/issues/new?template=feedback.yml) with your Word version, even if everything worked. If Word asks to repair the file, [report the steps](https://github.com/cole-dexter/docx-companion/issues/new?template=compatibility.yml).
 
 ## When to use it
 
@@ -102,7 +108,7 @@ Wrong container or scalar types raise `TypeError`. Invalid ranges, duplicate coo
 
 ## Share your experience
 
-What would prevent you from using this in production? [Share a timing result](https://github.com/cole-dexter/docx-companion/issues/new?template=performance.yml), [report a compatibility problem](https://github.com/cole-dexter/docx-companion/issues/new?template=compatibility.yml) or [request a feature](https://github.com/cole-dexter/docx-companion/issues/new?template=feature.yml).
+[Tell us about your use case](https://github.com/cole-dexter/docx-companion/issues/new?template=feedback.yml) or what would prevent you from using this in production. [Share a timing result](https://github.com/cole-dexter/docx-companion/issues/new?template=performance.yml), [report a compatibility problem](https://github.com/cole-dexter/docx-companion/issues/new?template=compatibility.yml) or [request a feature](https://github.com/cole-dexter/docx-companion/issues/new?template=feature.yml).
 
 Slower cases and rejected inputs are especially useful. If you use desktop Word, include whether the file opened, saved and reopened without repair prompts. Use synthetic examples. Keep confidential files and personal details out of public reports.
 

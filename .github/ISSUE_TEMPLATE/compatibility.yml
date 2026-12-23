@@ -1,5 +1,6 @@
 name: Compatibility or correctness problem
 description: Report installation errors, unexpected edits, rejected inputs or differences in an editor.
+labels: [compatibility]
 body:
   - type: markdown
     attributes:

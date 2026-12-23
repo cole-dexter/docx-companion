@@ -1,4 +1,10 @@
-# Development and validation
+# Contributing to docx-companion
+
+[Quick feedback](https://github.com/cole-dexter/docx-companion/issues/new?template=feedback.yml) is welcome even if you have no code to share. For a specific problem, [choose a report type](https://github.com/cole-dexter/docx-companion/issues/new/choose). If someone has already reported the issue, add any new reproduction details to that thread.
+
+For a pull request, work on a branch in your fork. Describe the document task, keep the change focused and add a test using invented data for any behavior change. For a speed improvement, compare against stock python-docx with cached styles and row-wise cell access. Say whether the timing includes saving and how you checked the output.
+
+## Development and validation
 
 Use a clean virtual environment. Run from the source root.
 
@@ -16,12 +22,13 @@ Treat the exact dependency pin as part of the contract. Recheck all private APIs
 
 ## Building distributions
 
-For a reproducible Linux build use Python 3.12, the pinned tools and an empty output directory. The build frontend produces the wheel from the source distribution. The final step normalizes tar and gzip metadata.
+For a reproducible Linux build use Python 3.12.14 in a disposable checkout, the pinned tools and an empty output directory. The build frontend produces the wheel from the source distribution. The final step normalizes tar and gzip metadata.
 
 ```sh
 python -m pip install -r requirements-build.txt
 umask 022
 export SOURCE_DATE_EPOCH=1750032000
+chmod 0600 LICENSE LICENSE.upstream src/docx_companion/py.typed
 python -m build --no-isolation
 python normalize_sdist.py dist/*.tar.gz
 ```

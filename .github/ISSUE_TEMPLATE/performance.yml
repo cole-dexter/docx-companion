@@ -1,5 +1,6 @@
 name: Performance report
 description: Share a timing comparison, slowdown or memory concern.
+labels: [performance]
 body:
   - type: markdown
     attributes:

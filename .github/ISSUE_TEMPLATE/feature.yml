@@ -1,5 +1,6 @@
 name: Feature request
 description: Describe a document workflow that the current operations cannot handle.
+labels: [enhancement]
 body:
   - type: markdown
     attributes:

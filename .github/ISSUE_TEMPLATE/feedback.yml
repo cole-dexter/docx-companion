@@ -1,0 +1,23 @@
+name: Quick feedback
+description: Tell us what you tried, what worked or where you got stuck. No benchmark needed.
+labels: [feedback]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is public. Use approximate sizes and invented examples. Please leave out
+        documents, names, private paths, credentials and sensitive data.
+  - type: textarea
+    id: experience
+    attributes:
+      label: What did you try and how did it go?
+      description: One sentence is enough. A reason you decided to stick with stock python-docx is useful too.
+      placeholder: I export about 600 rows per report. The table worked, but I need to style the header.
+    validations:
+      required: true
+  - type: input
+    id: editor
+    attributes:
+      label: Did you check the file in an editor?
+      description: Optional. Include the editor, version and what happened after an edit, save and reopen.
+      placeholder: Word on Windows, reopened without a repair prompt
