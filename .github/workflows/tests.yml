@@ -56,11 +56,20 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12"
-      - name: Build a source distribution and a wheel from it
+          python-version: "3.12.14"
+      - name: Build distributions and report release checksums
         run: |
+          set -euo pipefail
+          umask 022
+          export SOURCE_DATE_EPOCH=1750032000
           python -m pip install -r requirements-build.txt
+          # Set the input modes that setuptools preserves in the reviewed wheel.
+          chmod 0600 LICENSE LICENSE.upstream src/docx_companion/py.typed
           python -m build --no-isolation
+          python normalize_sdist.py dist/*.tar.gz
+          cd dist
+          test "$(find . -mindepth 1 | wc -l)" = 2
+          sha256sum *.whl *.tar.gz
       - name: Install each artifact into its own environment
         run: |
           for package in dist/*.whl dist/*.tar.gz; do

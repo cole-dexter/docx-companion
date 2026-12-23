@@ -47,6 +47,8 @@ jobs:
           umask 022
           export SOURCE_DATE_EPOCH=1750032000
           python -m pip install -r requirements-build.txt
+          # Set the input modes that setuptools preserves in the reviewed wheel.
+          chmod 0600 LICENSE LICENSE.upstream src/docx_companion/py.typed
           python -m build --no-isolation
           python normalize_sdist.py dist/*.tar.gz
           cd dist
