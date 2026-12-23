@@ -1,0 +1,36 @@
+name: Performance report
+description: Share a timing comparison, slowdown or memory concern.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Use generated data and omit documents, names, local paths,
+        credentials and private logs. The example runs locally and sends nothing.
+  - type: textarea
+    id: workload
+    attributes:
+      label: What are you building?
+      description: Describe the operation, approximate size and what was faster or slower than expected.
+      placeholder: I build 500 bullet paragraphs and a three-column table. Saving takes most of the time.
+    validations:
+      required: true
+  - type: textarea
+    id: comparison
+    attributes:
+      label: Results and versions
+      description: |
+        After installing the package, run `python -I examples/compare.py` from the checkout and paste the summary.
+        To change sizes, try `python -I examples/compare.py --rows 10 500 --rounds 6`.
+        For your own comparison, include the two methods, units, whether saving was timed
+        and versions of Python, python-docx, docx-companion and lxml. Estimates are welcome.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: memory
+    attributes:
+      label: Memory use
+      description: Optional. If already measured, include units, the measurement method and which run it describes.
+      placeholder: Peak process RSS in MiB for each method
+    validations:
+      required: false

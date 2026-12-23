@@ -1,0 +1,30 @@
+name: Feature request
+description: Describe a document workflow that the current operations cannot handle.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Use invented text and approximate sizes. Leave out real
+        documents, customer details, private paths and credentials.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What would you like to do?
+      description: Describe the task and what a successful result would look like.
+      placeholder: I want to update one value in a formatted table while keeping the cell's font and alignment.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example or current workaround
+      description: Optional. A few lines of synthetic input, the current limitation or a short code example can help.
+    validations:
+      required: false
+  - type: input
+    id: scale
+    attributes:
+      label: Typical document size
+      description: Optional. Approximate counts of paragraphs, table cells or comments help us assess the use case.
+    validations:
+      required: false

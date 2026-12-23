@@ -2,16 +2,18 @@
 
 Build a report from a list of paragraphs or a grid of values, then keep working with the same [python-docx](https://python-docx.readthedocs.io/) document. The batch builders return ordinary editable paragraphs and tables. You can also update simple cells and attach review comments in batches.
 
-**Developer preview · 0.3.0rc1** · [Release and checksums](https://github.com/cole-dexter/docx-companion/releases/tag/v0.3.0rc1) · [MIT license](LICENSE)
+**Developer preview · 0.3.0rc2** · [Source and examples](https://github.com/cole-dexter/docx-companion) · [MIT license](https://github.com/cole-dexter/docx-companion/blob/main/LICENSE)
 
 ## Install the preview
 
-Use Python 3.9 or later in a fresh virtual environment. The GitHub release includes a pure Python wheel.
+Use Python 3.9 or later in a fresh virtual environment. This preview uses the standard python-docx document model. Its API can change before the stable release.
 
 ```sh
-python -m pip install "https://github.com/cole-dexter/docx-companion/releases/download/v0.3.0rc1/docx_companion-0.3.0rc1-py3-none-any.whl"
+python -m pip install "docx-companion==0.3.0rc2"
 python -m pip check
 ```
+
+To try a source checkout, run `python -m pip install .` from its root instead.
 
 The package pins **official python-docx 1.2.0** because it uses that version’s internal XML interfaces. It leaves the host package and its methods in place. Avoid installing distributions that compete for the same `docx` or `docx_companion` import path.
 
@@ -24,7 +26,7 @@ from docx_companion import add_paragraphs, add_table
 doc = Document()
 heading, intro = add_paragraphs(doc, [
     ("Open orders", "Heading 1"),
-    "Two shipments need a delivery date.",
+    "Two shipments are ready for review.",
 ])
 table = add_table(doc, [
     ["Order", "Region", "Status"],
@@ -44,7 +46,18 @@ Try the batch builders if you already know the text of hundreds of styled paragr
 
 For small documents, an occasional comment, a few scattered edits or richly formatted tables, start with stock python-docx. Cache style objects, iterate `table.rows` and reuse each row’s `cells`. Avoid repeatedly indexing `table.cell(r, c)` in a large loop. Measure complete saves on representative copies. Opening, compression and other work can dominate the time saved.
 
-From a source checkout, run `python -m pip install .` and then `python examples/compare.py`. The example times a small case and a report using generated data, including document creation and saving. It checks every uncompressed ZIP member against an optimized stock implementation. A ratio over one favors batching. This is a local smoke test. Repeat on your own inputs before adding a dependency.
+## Try it on your workload
+
+From a [source checkout](https://github.com/cole-dexter/docx-companion) with the package installed, run these examples locally.
+
+```sh
+python examples/orders.py
+python examples/compare.py --rows 1 200 1000 --rounds 6
+```
+
+[The CSV example](https://github.com/cole-dexter/docx-companion/blob/main/examples/orders.py) builds `order-report.docx` with sample data. To use your own rectangular UTF-8 CSV, run `python examples/orders.py orders.csv --output my-report.docx`. Include a header row. Existing output files are protected against overwriting.
+
+[The comparison script](https://github.com/cole-dexter/docx-companion/blob/main/examples/compare.py) generates one paragraph per row and three cells per row. It compares against cached styles and row-wise cell access in stock python-docx. Each run includes creation and saving to memory. The script checks every uncompressed document member before reporting median times. A paired stock/batch ratio above 1 favors batching. It sends no data anywhere.
 
 ## Update cells and add comments
 
@@ -87,8 +100,10 @@ Use trusted, well-formed inputs. The helpers assume ordinary main-story Wordproc
 
 Wrong container or scalar types raise `TypeError`. Invalid ranges, duplicate coordinates and unsupported layouts generally raise `ValueError`. Coordinates outside the grid raise `IndexError`. Host errors such as `KeyError` for a missing style propagate. Narrow the input or handle the case explicitly. Never fall back to blindly overwriting a rejected rich cell. Keep the original file separate, save to a new path and reopen before replacing it.
 
-## Feedback
+## Share your experience
 
-[Report an issue](https://github.com/cole-dexter/docx-companion/issues) with a small example made from synthetic data, the expected result and your Python, python-docx and lxml versions. Keep confidential documents and personal details out of public reports.
+What would prevent you from using this in production? [Share a timing result](https://github.com/cole-dexter/docx-companion/issues/new?template=performance.yml), [report a compatibility problem](https://github.com/cole-dexter/docx-companion/issues/new?template=compatibility.yml) or [request a feature](https://github.com/cole-dexter/docx-companion/issues/new?template=feature.yml).
 
-See [development and validation](CONTRIBUTING.md) and [changes](CHANGELOG.md). This independent project uses the MIT license. See [LICENSE](LICENSE) and [the python-docx notice](LICENSE.upstream).
+Slower cases and rejected inputs are especially useful. If you use desktop Word, include whether the file opened, saved and reopened without repair prompts. Use synthetic examples. Keep confidential files and personal details out of public reports.
+
+See [development and validation](https://github.com/cole-dexter/docx-companion/blob/main/CONTRIBUTING.md) and [changes](https://github.com/cole-dexter/docx-companion/blob/main/CHANGELOG.md). This independent project uses the MIT license. See [LICENSE](https://github.com/cole-dexter/docx-companion/blob/main/LICENSE) and [the python-docx notice](https://github.com/cole-dexter/docx-companion/blob/main/LICENSE.upstream).

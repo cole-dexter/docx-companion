@@ -1,5 +1,13 @@
 # Changes
 
+## 0.3.0rc2
+
+- Add a CSV-to-Word example and a configurable local comparison with exact document member checks.
+- Add feedback forms for performance, compatibility and feature requests.
+- Update installation instructions and package links for the PyPI preview.
+
+The four runtime operations and the python-docx 1.2.0 pin are unchanged from 0.3.0rc1.
+
 ## 0.3.0rc1
 
 First standalone release candidate. Four opt-in functions build paragraphs and grids, apply guarded plain-cell updates and add ordinary batch comments. The target is python-docx 1.2.0. The API can change during preview.

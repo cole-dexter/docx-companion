@@ -1,0 +1,31 @@
+name: Compatibility or correctness problem
+description: Report installation errors, unexpected edits, rejected inputs or differences in an editor.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Please use a small generated example. Leave out real documents,
+        personal details, credentials, local paths and sensitive logs. Keep potential
+        vulnerability details out of public issues.
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What did you expect and what happened?
+      description: Include a short sanitized error or describe what changed after saving and reopening.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: Share the smallest steps, commands or Python snippet that show the problem. Mention whether stock python-docx behaves differently if known.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Versions and platform
+      description: Include available versions of Python, python-docx, docx-companion and lxml, your operating system and any editor involved.
+      placeholder: Python version, package versions, OS, editor if relevant
+    validations:
+      required: true
