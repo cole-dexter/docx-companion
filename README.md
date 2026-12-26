@@ -91,13 +91,36 @@ notes[0].add_paragraph("Follow up at the next meeting.")
 doc.save("review.docx")
 ```
 
+### Preserve the time of an imported comment (unreleased)
+
+The development branch accepts a fifth item in each comment request. This example needs a source installation of that branch. The PyPI preview `0.3.0rc2` accepts four items only.
+
+```python
+from datetime import datetime, timedelta, timezone
+from docx import Document
+from docx_companion import add_comments
+
+doc = Document()
+run = doc.add_paragraph("Payment terms").runs[0]
+when = datetime(2024, 3, 1, 0, 15, tzinfo=timezone(timedelta(hours=8)))
+imported, current = add_comments(doc, [
+    (run, "Check the date.", "Alex", "A", when),
+    (run, "Confirmed.", "Lee", None),
+])
+assert imported.timestamp == datetime(2024, 2, 29, 16, 15, tzinfo=timezone.utc)
+```
+
+Pass a timezone-aware `datetime.datetime` to record the original instant. The companion converts it to UTC and discards fractional seconds and the original offset. Word chooses the display timezone. Omitting the fifth item or passing `None` uses the current UTC time separately for each comment.
+
+All explicit timestamps are checked before the first chunk is staged. A missing UTC offset or a result outside the representable UTC range raises `ValueError`. Use a plain datetime object. Strings, dates and datetime subclasses raise `TypeError`. The stock `Document.add_comment` and `Comments.add_comment` methods are unchanged.
+
 ## API and limits
 
 * Use ordinary built-in lists, tuples, plain strings and stock proxies. Own the document exclusively during each call. Concurrent or reentrant edits are unsupported. Each operation stages its work and rolls back its own inserted or replaced elements on an insertion error, assuming cleanup can finish. Calls are separate transactions. Saving, resource exhaustion, process failure and further interruptions during cleanup fall outside that guarantee.
 * `add_paragraphs(document, paragraphs, *, style=None)` appends main-story paragraphs in order and returns live Paragraph objects. A string inherits the supplied style name. A two-tuple of text and style name overrides it. Use None inside a tuple to omit explicit styling. A named style requires a styles part. Empty text creates an empty paragraph. Tabs and each CR or LF have stock semantics. Apply more formatting through returned objects.
 * `add_table(document, rows, *, style=None)` takes a nonempty rectangular list of lists of strings. It uses stock column sizing and returns a live Table. Use a style name or ordinary table style from the host document. At most 63 columns and 32,767 rows. Values are plain text. All rows are materialized in memory.
 * `set_cells(table, updates)` accepts distinct zero-based (row, column, text) tuples and returns None. It requires an attached, regular top-level body table without merged or skipped cells. A target must hold a single plain paragraph. Markup such as Word revision attributes, styling, comments and nested structures can cause rejection. It rejects edits inside comment ranges and tables containing conditional AlternateContent markup. Reacquire paragraph and run proxies in updated cells. For sparse edits, compare with stock row access on your document.
-* `add_comments(document, requests, *, chunk_size=None)` takes four-tuples of (anchor, text, author, initials). Initials can be None. Anchors are a run or two run endpoints in a list in main-body order. Detached, reversed, foreign, reference and text-box anchors are rejected. Attached runs in table cells and hyperlinks are allowed. Return values are live Comment objects. The call validates IDs and body markers, reads current state once, and allocates IDs with gap handling at the signed 32-bit limit. Use a positive integer to limit entries staged together without splitting the rollback boundary. The request and result lists still scale with the batch.
+* `add_comments(document, requests, *, chunk_size=None)` takes `(anchor, text, author, initials)` tuples. The development branch also accepts an optional fifth timestamp as described above. Initials can be None. Anchors are a run or two run endpoints in a list in main-body order. Detached, reversed, foreign, reference and text-box anchors are rejected. Attached runs in table cells and hyperlinks are allowed. Return values are live Comment objects. The call validates IDs and body markers, reads current state once, and allocates IDs with gap handling at the signed 32-bit limit. Use a positive integer to limit entries staged together without splitting the rollback boundary. The request and result lists still scale with the batch.
 * The annotation helper creates ordinary comments. It does not implement threaded replies, resolved states or tracked changes. Use stock for isolated edits. Test in your target editor on copies before integration.
 
 ## Boundaries and recovery
