@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased
+
+- Accept an optional timezone-aware datetime as the fifth item of an `add_comments` request. Explicit instants are stored in UTC at whole-second precision. Four-item requests and an explicit `None` keep the per-comment clock.
+
 ## 0.3.0rc2
 
 - Add a CSV-to-Word example and a configurable local comparison with exact document member checks.

@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import datetime as dt
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from copy import deepcopy
-from typing import NamedTuple, Optional, Union, cast
+from typing import NamedTuple, Optional, TypeVar, Union, cast, overload
 
 import docx
 from docx.comments import Comment
@@ -21,8 +21,14 @@ from docx.parts.comments import CommentsPart
 from docx.text.paragraph import Paragraph
 from docx.text.run import Run
 
-_Request = tuple[Union[Run, list[Run]], str, str, Optional[str]]
-_Row = tuple[CT_R, CT_R, str, str, Optional[str]]
+_Anchor = Union[Run, list[Run]]
+_Request = Union[
+    tuple[_Anchor, str, str, Optional[str]],
+    tuple[_Anchor, str, str, Optional[str], Optional[dt.datetime]],
+]
+_RequestT = TypeVar("_RequestT", bound=_Request)
+_Row = tuple[CT_R, CT_R, str, str, Optional[str], Optional[str]]
+_DATE = qn("w:date")
 _MAX_ID = 2**31 - 1
 _ID = qn("w:id")
 _RUN = qn("w:r")
@@ -89,15 +95,35 @@ def _anchor(run: Run, document: Document) -> CT_R:
     return r
 
 
+def _timestamp_xml(value: dt.datetime) -> str:
+    """Resolve the caller's UTC offset once, before staging any chunk."""
+    if type(value) is not dt.datetime:
+        raise TypeError("timestamp must be a plain datetime or None")
+    offset = value.utcoffset()
+    if offset is None:
+        raise ValueError("timestamp must be a timezone-aware datetime")
+    try:
+        utc = value.replace(tzinfo=None) - offset
+    except OverflowError as exc:
+        raise ValueError("timestamp is outside the UTC datetime range") from exc
+    # isoformat pads years below 1000 on platforms where strftime("%Y") does not.
+    return utc.isoformat(timespec="seconds") + "Z"
+
+
 def _validate(
-    document: Document, requests: list[_Request], root: CT_Comments
+    document: Document, requests: Sequence[_Request], root: Optional[CT_Comments]
 ) -> tuple[list[_Row], set[int]]:
     rows: list[_Row] = []
     positions: dict[CT_R, int] = {}
     for item in requests:
-        if type(item) is not tuple or len(item) != 4:
-            raise TypeError("expected a four-item tuple")
-        anchor, text, author, initials = item
+        if type(item) is not tuple or len(item) not in (4, 5):
+            raise TypeError("expected a four- or five-item tuple")
+        if len(item) == 4:
+            anchor, text, author, initials = item
+            timestamp = None
+        else:
+            anchor, text, author, initials, timestamp = item
+        date_xml = None if timestamp is None else _timestamp_xml(timestamp)
         if (
             type(text) is not str
             or type(author) is not str
@@ -111,14 +137,15 @@ def _validate(
         else:
             first = last = _anchor(cast(Run, anchor), document)
         positions[first] = positions[last] = -1
-        rows.append((first, last, text, author, initials))
+        rows.append((first, last, text, author, initials, date_xml))
 
     used: set[int] = set()
-    for existing in root.iterchildren(_COMMENT):
-        number = _identifier(existing)
-        if number in used:
-            raise ValueError("duplicate comment ID")
-        used.add(number)
+    if root is not None:
+        for existing in root.iterchildren(_COMMENT):
+            number = _identifier(existing)
+            if number in used:
+                raise ValueError("duplicate comment ID")
+            used.add(number)
     for i, node in enumerate(cast(CT_Document, document._element).body.iter(_RUN, *_MARKS)):
         if node.tag == _RUN:
             if node in positions:
@@ -133,12 +160,15 @@ def _validate(
 
 def _stage(row: _Row, number: int, part: CommentsPart, template: CT_Comment, ref: CT_R) -> _Staged:
     """Reuse stock's blank comment, styles, reference markup and text handling."""
-    first, last, text, author, initials = row
+    first, last, text, author, initials, date_xml = row
     element = deepcopy(template)
     element.id = number
     element.author = author
     element.initials = initials
-    element.date = dt.datetime.now(dt.timezone.utc)
+    if date_xml is None:
+        element.date = dt.datetime.now(dt.timezone.utc)
+    else:
+        element.set(_DATE, date_xml)
     comment = Comment(element, part)
     if text:
         lines = iter(text.split("\n"))
@@ -189,13 +219,32 @@ def _undo(document: Document, root: CT_Comments, attempted: list[Comment]) -> No
             root.remove(element)  # type: ignore[arg-type]  # heterogeneous XML children
 
 
+# The first overload gives mixed literals a context. The second accepts an
+# existing list of just four-tuples (list is invariant) or just five-tuples.
+@overload
+def add_comments(
+    document: Document, requests: list[_Request], *, chunk_size: Optional[int] = None
+) -> list[Comment]: ...
+
+
+@overload
+def add_comments(
+    document: Document, requests: list[_RequestT], *, chunk_size: Optional[int] = None
+) -> list[Comment]: ...
+
+
 def add_comments(
     document: Document,
-    requests: list[_Request],
+    requests: Union[list[_Request], list[_RequestT]],
     *,
     chunk_size: Optional[int] = None,
 ) -> list[Comment]:
-    """Attach (anchor, text, author, initials) tuples in order and return Comment objects.
+    """Attach comments in request order and return live Comment objects.
+
+    Each (anchor, text, author, initials) tuple can include a fifth timestamp.
+    Supply a plain timezone-aware datetime to record its instant in whole UTC seconds.
+    Omit it or pass None to use the current time when staging that comment.
+    All explicit timestamps are checked before any comment is staged.
 
     Each anchor is a main-story Run or a two-Run list in document order.
     Supply an ordinary list and exclusively own the document for this call.
@@ -221,15 +270,19 @@ def add_comments(
     try:
         target = part.part_related_by(RT.COMMENTS)
     except KeyError:
+        target = None
+    else:
+        if type(target) is not CommentsPart or target.package is not part.package:
+            raise ValueError("unrecognized or foreign comments part")
+
+    rows, used = _validate(document, requests, target._comments if target is not None else None)
+    if target is None:
         target = CommentsPart.default(part.package)
         if any(p.partname.lower() == target.partname.lower() for p in part.package.iter_parts()):
             raise ValueError("comments part name already in use")
         rid = rels._next_rId
         old_related = rels.related_parts.get(rid)
-    if type(target) is not CommentsPart or target.package is not part.package:
-        raise ValueError("unrecognized or foreign comments part")
     root = target._comments
-    rows, used = _validate(document, requests, root)
     numbers = _ids(used, len(rows))
     # Ask stock for its exact XML skeleton on a detached, empty scratch root.
     template = cast(CT_Comments, OxmlElement("w:comments")).add_comment()
