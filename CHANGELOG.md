@@ -1,8 +1,9 @@
 # Changes
 
-## Unreleased
+## 0.3.0rc3
 
-- Accept an optional timezone-aware datetime as the fifth item of an `add_comments` request. Explicit instants are stored in UTC at whole-second precision. Four-item requests and an explicit `None` keep the per-comment clock.
+- Accept an optional timezone-aware datetime as the fifth item of an `add_comments` request. Explicit instants are stored in UTC at whole-second precision. Four-item requests and an explicit `None` still use the current time for each comment.
+- Validate every explicit timestamp before staging the first chunk. A missing UTC offset or a timestamp outside the representable UTC range raises `ValueError` and leaves the document unchanged.
 
 ## 0.3.0rc2
 

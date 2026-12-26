@@ -1,9 +1,9 @@
-name: Publish 0.3.0rc2 to PyPI and GitHub
+name: Publish 0.3.0rc3 to PyPI and GitHub
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: Type 0.3.0rc2 to publish this exact preview to PyPI and GitHub
+        description: Type 0.3.0rc3 to publish this exact preview to PyPI and GitHub
         required: true
         type: string
 
@@ -27,7 +27,7 @@ jobs:
           CONFIRM: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          test "$CONFIRM" = 0.3.0rc2
+          test "$CONFIRM" = 0.3.0rc3
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
           path="repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs"
           result=$(gh api "$path?branch=main&event=push&head_sha=$GITHUB_SHA&per_page=1" --jq '.workflow_runs[0].conclusion')
@@ -54,12 +54,12 @@ jobs:
           cd dist
           test "$(find . -mindepth 1 | wc -l)" = 2
           sha256sum -c <<'SHA256'
-          b94b7fbed3bec67a6b87499bdbd4ed6fbb1be61f3aaec31184212ab547af81ac  docx_companion-0.3.0rc2-py3-none-any.whl
-          7cef2711340e92db0bc871574243bb8de401f1891ebcb60d7f7b7bb83b2c05f6  docx_companion-0.3.0rc2.tar.gz
+          755083060e4d81d5bea48bedabc2a7329eb3916edbc1d7d9e66d27505868ccbf  docx_companion-0.3.0rc3-py3-none-any.whl
+          dbde0ec7e82b68f1cd5460236f99a49f6191fc66f2a8239f5425fedeb5108baa  docx_companion-0.3.0rc3.tar.gz
           SHA256
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: rc2-packages
+          name: rc3-packages
           path: dist/
           if-no-files-found: error
           retention-days: 7
@@ -71,13 +71,13 @@ jobs:
     timeout-minutes: 15
     environment:
       name: pypi
-      url: https://pypi.org/project/docx-companion/0.3.0rc2/
+      url: https://pypi.org/project/docx-companion/0.3.0rc3/
     permissions:
       id-token: write
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: rc2-packages
+          name: rc3-packages
           path: dist/
           digest-mismatch: error
       - name: Publish using PyPI Trusted Publishing
@@ -96,7 +96,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: rc2-packages
+          name: rc3-packages
           path: dist/
           digest-mismatch: error
       - name: Confirm both package hashes on PyPI
@@ -105,7 +105,7 @@ jobs:
           set -euo pipefail
           sha256sum *.whl *.tar.gz > SHA256SUMS
           for attempt in {1..24}; do
-            if curl -fsS --max-time 10 https://pypi.org/pypi/docx-companion/0.3.0rc2/json |
+            if curl -fsS --max-time 10 https://pypi.org/pypi/docx-companion/0.3.0rc3/json |
               jq -r '.urls[] | "\(.digests.sha256)  \(.filename)"' | LC_ALL=C sort -k2 |
               diff - SHA256SUMS; then
               exit 0
@@ -121,12 +121,16 @@ jobs:
         run: |
           set -euo pipefail
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
-          Build styled paragraphs and tables in batches on a regular python-docx document. This preview adds a CSV example, a configurable local comparison and three feedback forms. The runtime code is unchanged from RC1.
+          Preserve the time an imported review comment was written. Pass a timezone-aware datetime as the fifth item of an `add_comments` request. Four-item requests and an explicit `None` still use the current time for each comment.
 
-          Install in a fresh Python 3.9+ virtual environment with `python -m pip install "docx-companion==0.3.0rc2"`. This preview pins python-docx 1.2.0. Use copies of your documents and test in your target editor. Desktop Word behavior remains unverified.
+          All explicit timestamps are validated before the first chunk is staged. They are stored in UTC at whole-second precision. Word controls the display timezone.
 
-          [Try the examples](https://github.com/cole-dexter/docx-companion/tree/v0.3.0rc2/examples) · [Share feedback using synthetic data](https://github.com/cole-dexter/docx-companion/issues/new/choose)
+          [See a mixed batch example](https://github.com/cole-dexter/docx-companion/blob/v0.3.0rc3/README.md#preserve-the-time-of-an-imported-comment)
+
+          Install in a fresh Python 3.9+ virtual environment with `python -m pip install "docx-companion==0.3.0rc3"`. This preview pins python-docx 1.2.0. Use copies of your documents and test in your target editor. Desktop Word behavior remains unverified.
+
+          [Try the examples](https://github.com/cole-dexter/docx-companion/tree/v0.3.0rc3/examples) · [Share feedback using synthetic data](https://github.com/cole-dexter/docx-companion/issues/new/choose)
           NOTES
-          gh release create v0.3.0rc2 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --prerelease --latest=false --title 'docx-companion 0.3.0rc2 · Developer preview' \
+          gh release create v0.3.0rc3 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --prerelease --latest=false --title 'docx-companion 0.3.0rc3 · Developer preview' \
             --notes-file "$RUNNER_TEMP/notes.md" *.whl *.tar.gz SHA256SUMS

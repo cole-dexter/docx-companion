@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "docx-companion"
-version = "0.3.0rc2"
+version = "0.3.0rc3"
 description = "Build styled paragraphs and tables in batches for python-docx, with optional review comments"
 readme = "README.md"
 requires-python = ">=3.9"

@@ -1,6 +1,6 @@
 # docx-companion for python-docx
 
-[![Tests](https://github.com/cole-dexter/docx-companion/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/cole-dexter/docx-companion/actions/workflows/tests.yml) · [PyPI · 0.3.0rc2](https://pypi.org/project/docx-companion/0.3.0rc2/) · [Examples](https://github.com/cole-dexter/docx-companion/tree/main/examples) · [MIT license](https://github.com/cole-dexter/docx-companion/blob/main/LICENSE)
+[![Tests](https://github.com/cole-dexter/docx-companion/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/cole-dexter/docx-companion/actions/workflows/tests.yml) · [PyPI · 0.3.0rc3](https://pypi.org/project/docx-companion/0.3.0rc3/) · [Examples](https://github.com/cole-dexter/docx-companion/tree/main/examples) · [MIT license](https://github.com/cole-dexter/docx-companion/blob/main/LICENSE)
 
 Build styled paragraphs and tables in batches, then keep editing the same [python-docx](https://python-docx.readthedocs.io/) document. Pass in a list of paragraphs or a grid of values and get ordinary paragraph and table objects back. You can also update simple cells and add review comments in batches.
 
@@ -11,7 +11,7 @@ Build styled paragraphs and tables in batches, then keep editing the same [pytho
 Use Python 3.9 or later in a fresh virtual environment. This preview uses the standard python-docx document model. Its API can change before the stable release.
 
 ```sh
-python -m pip install "docx-companion==0.3.0rc2"
+python -m pip install "docx-companion==0.3.0rc3"
 python -m pip check
 ```
 
@@ -91,9 +91,9 @@ notes[0].add_paragraph("Follow up at the next meeting.")
 doc.save("review.docx")
 ```
 
-### Preserve the time of an imported comment (unreleased)
+### Preserve the time of an imported comment
 
-The development branch accepts a fifth item in each comment request. This example needs a source installation of that branch. The PyPI preview `0.3.0rc2` accepts four items only.
+Starting in `0.3.0rc3`, you can mix imported comments and new comments in the same batch. Add a fifth item to preserve the time a reviewer wrote a comment.
 
 ```python
 from datetime import datetime, timedelta, timezone
@@ -120,7 +120,7 @@ All explicit timestamps are checked before the first chunk is staged. A missing 
 * `add_paragraphs(document, paragraphs, *, style=None)` appends main-story paragraphs in order and returns live Paragraph objects. A string inherits the supplied style name. A two-tuple of text and style name overrides it. Use None inside a tuple to omit explicit styling. A named style requires a styles part. Empty text creates an empty paragraph. Tabs and each CR or LF have stock semantics. Apply more formatting through returned objects.
 * `add_table(document, rows, *, style=None)` takes a nonempty rectangular list of lists of strings. It uses stock column sizing and returns a live Table. Use a style name or ordinary table style from the host document. At most 63 columns and 32,767 rows. Values are plain text. All rows are materialized in memory.
 * `set_cells(table, updates)` accepts distinct zero-based (row, column, text) tuples and returns None. It requires an attached, regular top-level body table without merged or skipped cells. A target must hold a single plain paragraph. Markup such as Word revision attributes, styling, comments and nested structures can cause rejection. It rejects edits inside comment ranges and tables containing conditional AlternateContent markup. Reacquire paragraph and run proxies in updated cells. For sparse edits, compare with stock row access on your document.
-* `add_comments(document, requests, *, chunk_size=None)` takes `(anchor, text, author, initials)` tuples. The development branch also accepts an optional fifth timestamp as described above. Initials can be None. Anchors are a run or two run endpoints in a list in main-body order. Detached, reversed, foreign, reference and text-box anchors are rejected. Attached runs in table cells and hyperlinks are allowed. Return values are live Comment objects. The call validates IDs and body markers, reads current state once, and allocates IDs with gap handling at the signed 32-bit limit. Use a positive integer to limit entries staged together without splitting the rollback boundary. The request and result lists still scale with the batch.
+* `add_comments(document, requests, *, chunk_size=None)` takes `(anchor, text, author, initials)` tuples. Each tuple can include a timezone-aware timestamp as its fifth item. Initials can be None. Anchors are a run or two run endpoints in a list in main-body order. Detached, reversed, foreign, reference and text-box anchors are rejected. Attached runs in table cells and hyperlinks are allowed. Return values are live Comment objects. The call validates IDs and body markers, reads current state once, and allocates IDs with gap handling at the signed 32-bit limit. Use a positive integer to limit entries staged together without splitting the rollback boundary. The request and result lists still scale with the batch.
 * The annotation helper creates ordinary comments. It does not implement threaded replies, resolved states or tracked changes. Use stock for isolated edits. Test in your target editor on copies before integration.
 
 ## Boundaries and recovery
