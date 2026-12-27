@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased
+
+- Require lxml 6.2.1 or later to include upstream security fixes. The python-docx pin remains at 1.2.0.
+
 ## 0.3.0rc3
 
 - Accept an optional timezone-aware datetime as the fifth item of an `add_comments` request. Explicit instants are stored in UTC at whole-second precision. Four-item requests and an explicit `None` still use the current time for each comment.
