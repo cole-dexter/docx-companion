@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 0.3.0rc4
 
 - Require lxml 6.2.1 or later to include upstream security fixes. The python-docx pin remains at 1.2.0.
 
