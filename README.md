@@ -1,6 +1,6 @@
 # docx-companion for python-docx
 
-[![Tests](https://github.com/cole-dexter/docx-companion/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/cole-dexter/docx-companion/actions/workflows/tests.yml) · [PyPI · 0.3.0rc3](https://pypi.org/project/docx-companion/0.3.0rc3/) · [Examples](https://github.com/cole-dexter/docx-companion/tree/main/examples) · [MIT license](https://github.com/cole-dexter/docx-companion/blob/main/LICENSE)
+[![Tests](https://github.com/cole-dexter/docx-companion/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/cole-dexter/docx-companion/actions/workflows/tests.yml) · [PyPI · 0.3.0rc4](https://pypi.org/project/docx-companion/0.3.0rc4/) · [Examples](https://github.com/cole-dexter/docx-companion/tree/main/examples) · [MIT license](https://github.com/cole-dexter/docx-companion/blob/main/LICENSE)
 
 Build styled paragraphs and tables in batches, then keep editing the same [python-docx](https://python-docx.readthedocs.io/) document. Pass in a list of paragraphs or a grid of values and get ordinary paragraph and table objects back. You can also update simple cells and add review comments in batches.
 
@@ -8,10 +8,10 @@ Build styled paragraphs and tables in batches, then keep editing the same [pytho
 
 ## Install the preview
 
-Use Python 3.9 or later in a fresh virtual environment. This preview uses the standard python-docx document model. Its API can change before the stable release.
+Use Python 3.9 or later in a fresh virtual environment. This preview requires lxml 6.2.1 or later and uses the standard python-docx document model. Its API can change before the stable release.
 
 ```sh
-python -m pip install "docx-companion==0.3.0rc3"
+python -m pip install "docx-companion==0.3.0rc4"
 python -m pip check
 ```
 

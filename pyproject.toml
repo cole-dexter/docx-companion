@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "docx-companion"
-version = "0.3.0rc3"
+version = "0.3.0rc4"
 description = "Build styled paragraphs and tables in batches for python-docx, with optional review comments"
 readme = "README.md"
 requires-python = ">=3.9"
-dependencies = ["python-docx==1.2.0", "lxml>=3.1.0"]
+dependencies = ["python-docx==1.2.0", "lxml>=6.2.1"]
 license = "MIT"
 license-files = ["LICENSE", "LICENSE.upstream"]
 keywords = ["python-docx", "docx", "document-generation", "tables", "wordprocessingml", "batch"]
